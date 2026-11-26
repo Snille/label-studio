@@ -18,13 +18,18 @@ async function start() {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const path = new URL(url).pathname, body = init.body ? JSON.parse(init.body) : undefined;
-    calls.push({ method: init.method || 'GET', path, body, key: init.headers?.['x-api-key'] });
+    calls.push({ method: init.method || 'GET', path, search: new URL(url).search, body, key: init.headers?.['x-api-key'] });
     const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
     if (path === '/api/v1/formats') return reply(formats);
     if (path === '/api/v1/previews') return body.template === 'broken' ? reply({ error: 'Template not found.' }, 404)
       : reply({ token: 't-1', expiresAt: '2026-10-27T10:00:00Z', printable: true, warnings: [], png: 'UE5H', printer: 'dymo-5xl', kind: 'template', fields: body.fields ?? null }, 201);
     if (path === '/api/v1/templates' && init.method === 'POST') return reply({ id: body.definition.id, version: 3, status: 'draft' }, 201);
     if (path === '/api/v1/jobs') return reply({ id: body.requestId, state: 'submitted', jobId: 12 }, 201);
+    if (path === '/api/v1/templates') return reply({ templates: [{ id: 'cable-tag', version: 2, status: 'published' }] });
+    if (path === '/api/v1/templates/cable%20tag') return reply({ id: 'cable tag', version: 2, definition: { objects: [] } });
+    if (path === '/api/v1/assets' && init.method === 'POST') return reply({ id: 'a-1', name: body.name, width: 10, height: 10 }, 201);
+    if (path === '/api/v1/assets') return reply({ assets: [{ id: 'a-1', name: 'logo.png', width: 10, height: 10 }] });
+    if (path === '/api/v1/jobs/req%2F1') return reply({ requestId: 'req/1', state: 'printed' });
     return reply({ error: 'Not found.' }, 404);
   };
   const app = createApp({ env: { LABEL_SERVICE_URL: 'http://service.test:3230' }, dist, fetchImpl });
@@ -95,4 +100,38 @@ test('tools call label-service with the client key and return images and readabl
     assert.match(printed.requestId, /^[0-9a-f-]{36}$/); assert.equal(printed.jobId, 12);
     assert.equal(s.calls.at(-1).body.requestId, printed.requestId);
   } finally { s.close(); }
+});
+
+test('the read and upload tools reach the right label-service paths', async () => {
+  const s = await start();
+  try {
+    const templates = JSON.parse((await s.tool('list_templates')).content[0].text);
+    assert.deepEqual(templates, [{ id: 'cable-tag', version: 2, status: 'published' }]);
+    assert.deepEqual([s.calls.at(-1).method, s.calls.at(-1).path, s.calls.at(-1).key], ['GET', '/api/v1/templates', key]);
+
+    const template = JSON.parse((await s.tool('get_template', { id: 'cable tag', version: 2 })).content[0].text);
+    assert.equal(template.id, 'cable tag');
+    assert.deepEqual([s.calls.at(-1).path, s.calls.at(-1).search], ['/api/v1/templates/cable%20tag', '?version=2']);
+
+    const assets = JSON.parse((await s.tool('list_assets')).content[0].text);
+    assert.deepEqual(assets.map(a => a.id), ['a-1']);
+
+    const uploaded = JSON.parse((await s.tool('upload_asset', { name: 'logo.png', data: 'iVBORw0KGgo=', crop: { x: 0, y: 0, w: 0.5, h: 1 } })).content[0].text);
+    assert.equal(uploaded.id, 'a-1');
+    assert.deepEqual([s.calls.at(-1).method, s.calls.at(-1).path], ['POST', '/api/v1/assets']);
+    assert.deepEqual(s.calls.at(-1).body, { name: 'logo.png', data: 'iVBORw0KGgo=', crop: { x: 0, y: 0, w: 0.5, h: 1 } });
+
+    const status = JSON.parse((await s.tool('job_status', { requestId: 'req/1' })).content[0].text);
+    assert.equal(status.state, 'printed');
+    assert.equal(s.calls.at(-1).path, '/api/v1/jobs/req%2F1');
+
+    const missing = await s.tool('job_status', { requestId: 'none' });
+    assert.equal(missing.isError, true); assert.equal(missing.content[0].text, 'Not found.');
+  } finally { s.close(); }
+});
+
+test('every tool is called by at least one test', async () => {
+  const source = (await import('node:fs')).readFileSync(new URL(import.meta.url), 'utf8');
+  const untested = tools.map(t => t.name).filter(name => !source.includes(`tool('${name}'`));
+  assert.deepEqual(untested, []);
 });
