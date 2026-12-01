@@ -36,3 +36,5 @@ button.ghost.active { border-color: var(--accent); color: var(--accent-text); ba
 .warn { color: var(--warn); }
 .ok { color: var(--accent-text); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+/* Step headings inside the app's cards keep the app's small capitals, not the kit's card title. */
+.card h3 { font-size: 13px; margin: 0; }

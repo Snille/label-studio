@@ -1,5 +1,11 @@
 # History
 
+## 0.14.1 - 2026-12-01
+
+- The step headings in Batch print and Print PDF (1. Template, 2. Rows ...) are small capitals again; the kit's card title had made them larger.
+- README: new screenshots of the editor, library, batch print and Print PDF in the kit's look, from the local test stack with made-up data.
+- The local test stack (`compose.yaml`) uses label-service 0.17.0.
+
 ## 0.14.0 - 2026-12-01
 
 Label Studio uses Snille's WebUI Kit 0.4.2, like the owner's other web apps. No change to templates, previews or printing.

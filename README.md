@@ -2,7 +2,7 @@
 
 A web app for designing label templates for label-service, the LAN print service for DYMO LabelWriter printers. You draw a template on a label to scale, give it named fields (`{{recipient}}`), check it against label-service's own rendering and publish it. Other systems then print it by its id with their own field values.
 
-Status: `VERSION` 0.13.1, in daily use. Needs [label-service](https://github.com/Snille/label-service) 0.16.0 or later. See the [history](docs/HISTORY.md) and the first design report in [docs/forstudie.md](docs/forstudie.md) (Swedish).
+Status: `VERSION` 0.14.1, in daily use. Needs [label-service](https://github.com/Snille/label-service) 0.16.0 or later. See the [history](docs/HISTORY.md) and the first design report in [docs/forstudie.md](docs/forstudie.md) (Swedish).
 
 ![The editor: an asset tag with a Code 128 and a QR code, and label-service's preview on the right](docs/screenshots/editor.png)
 
