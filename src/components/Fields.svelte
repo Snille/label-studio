@@ -35,14 +35,14 @@
         {#if field.multiline}
           <textarea rows="2" value={field.sample ?? ''} onchange={e => change(name, 'sample', e.currentTarget.value)}></textarea>
         {:else}
-          <input value={field.sample ?? ''} onchange={e => change(name, 'sample', e.currentTarget.value)}>
+          <input type="text" value={field.sample ?? ''} onchange={e => change(name, 'sample', e.currentTarget.value)}>
         {/if}
       </label>
       <div class="grid">
-        <label>Label<input value={field.label ?? ''} onchange={e => change(name, 'label', e.currentTarget.value)}></label>
+        <label>Label<input type="text" value={field.label ?? ''} onchange={e => change(name, 'label', e.currentTarget.value)}></label>
         <label>Max length<input type="number" min="1" max="2000" value={field.maxLength ?? ''} placeholder="240"
           onchange={e => change(name, 'maxLength', Number.isInteger(e.currentTarget.valueAsNumber) ? e.currentTarget.valueAsNumber : undefined)}></label>
-        <label class="wide">Pattern (regular expression, optional)<input value={field.pattern ?? ''} onchange={e => change(name, 'pattern', e.currentTarget.value)}></label>
+        <label class="wide">Pattern (regular expression, optional)<input type="text" value={field.pattern ?? ''} onchange={e => change(name, 'pattern', e.currentTarget.value)}></label>
       </div>
       <div class="row checks">
         <label><input type="checkbox" checked={field.required !== false} onchange={e => change(name, 'required', e.currentTarget.checked ? undefined : false)}> Required</label>
@@ -59,8 +59,8 @@
 {/each}
 
 <form class="row" onsubmit={add}>
-  <input class="grow" placeholder="New field name" bind:value={newName}>
-  <button disabled={!fieldName.test(newName.trim()) || Boolean(fields[newName.trim()])}>Add field</button>
+  <input type="text" class="grow" placeholder="New field name" bind:value={newName}>
+  <button class="ghost" disabled={!fieldName.test(newName.trim()) || Boolean(fields[newName.trim()])}>Add field</button>
 </form>
 
 <style>
@@ -68,7 +68,7 @@
   .field label { display: grid; gap: 3px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .wide { grid-column: 1 / -1; }
-  .checks label { display: flex; gap: 5px; align-items: center; color: var(--text); font-size: 13px; }
+  .checks label { display: flex; gap: 5px; align-items: center; color: var(--ink); font-size: 13px; }
   .mono { font-family: 'Liberation Mono', monospace; }
   .small { font-size: 12px; }
   p { margin: 0 0 8px; }

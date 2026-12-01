@@ -1,5 +1,16 @@
 # History
 
+## 0.14.0 - 2026-12-01
+
+Label Studio uses Snille's WebUI Kit 0.4.2, like the owner's other web apps. No change to templates, previews or printing.
+
+- The kit is copied into `public/kit/` and loaded in `index.html` before the app's own styles. `app.css` keeps the label fonts and the layout; colours, buttons, fields, tabs and tags come from the kit.
+- Dark by default, with a button for light in the top bar; each browser keeps its choice. Before, the app followed the system setting.
+- Lucide icons from the kit for the editor's tools, undo and redo, zoom and the main buttons, instead of text symbols. The rotation buttons are the kit's segmented control; version states are the kit's tags.
+- New favicon and app icons: the kit's tag on the green plate. `favicon-16.png`, `favicon-32.png` and `favicon-48.png` are gone.
+- The server sends `.woff2` (the kit's fonts) with its proper type.
+- A test checks that the page loads the kit and that every icon the app uses is in the kit.
+
 ## Unreleased - 2026-11-01
 
 Preparing the repository to become public. No change to the app.

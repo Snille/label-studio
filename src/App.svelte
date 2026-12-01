@@ -7,6 +7,7 @@
   import EditorView from './components/EditorView.svelte';
   import Batch from './components/Batch.svelte';
   import PrintPdf from './components/PrintPdf.svelte';
+  import Icon from './components/Icon.svelte';
 
   const version = __APP_VERSION__;
   const editor = new Editor();
@@ -82,24 +83,24 @@
       <h1>Label Studio</h1>
       <p class="muted">Design label templates for label-service. Enter the Studio key (a client key with the designer role). It is kept in this browser.</p>
       <input type="password" autocomplete="current-password" placeholder="Studio key" bind:value={keyInput} required minlength="16">
-      <button class="primary" disabled={busy || keyInput.trim().length < 16}>Sign in</button>
+      <button disabled={busy || keyInput.trim().length < 16}><Icon name="log-in" />Sign in</button>
       {#if loginError}<p class="error">{loginError}</p>{/if}
       <p class="muted small">Version {version}</p>
     </form>
   </main>
 {:else}
   <div class="shell">
-    <header>
-      <img src="/favicon-32.png" alt="" width="24" height="24">
-      <strong>Label Studio</strong>
-      <span class="version" title="Label Studio version">v{version}</span>
-      <nav>
-        <button class:active={view === 'library'} onclick={() => { view = 'library'; }}>Templates</button>
-        <button class:active={view === 'editor'} disabled={!editor.doc} onclick={() => { view = 'editor'; }}>
-          Editor{#if editor.doc}: {editor.doc.name}{editor.dirty ? ' •' : ''}{/if}
+    <header class="app-bar">
+      <svg class="lucide brand" aria-hidden="true"><use href="#lucide-tag"></use></svg>
+      <h1>Label <span>Studio</span></h1>
+      <span class="sub" title="Label Studio version">v{version}</span>
+      <nav class="tabs">
+        <button class:on={view === 'library'} onclick={() => { view = 'library'; }}><Icon name="layout-grid" />Templates</button>
+        <button class:on={view === 'editor'} disabled={!editor.doc} onclick={() => { view = 'editor'; }}>
+          <Icon name="square-pen" />Editor{#if editor.doc}: {editor.doc.name}{editor.dirty ? ' •' : ''}{/if}
         </button>
-        <button class:active={view === 'batch'} onclick={() => { view = 'batch'; }}>Batch print</button>
-        <button class:active={view === 'pdf'} onclick={() => { view = 'pdf'; }}>Print PDF</button>
+        <button class:on={view === 'batch'} onclick={() => { view = 'batch'; }}><Icon name="list" />Batch print</button>
+        <button class:on={view === 'pdf'} onclick={() => { view = 'pdf'; }}><Icon name="file-text" />Print PDF</button>
       </nav>
       <span class="grow"></span>
       {#if formats.printers.length > 1}
@@ -109,9 +110,13 @@
       {:else}
         <span class="muted">{formats.printer.name}</span>
       {/if}
-      <span class="roll" title="The roll loaded in the printer">Roll: {formats.media.sku} · {formats.media.widthMm} × {formats.media.heightMm} mm</span>
-      <button onclick={readRoll} disabled={reading} title="Ask label-service to read the roll in the printer and select it. Do it after a roll change, while nothing prints.">{reading ? 'Reading…' : 'Read roll'}</button>
-      <button onclick={signOut}>Sign out</button>
+      <span class="tag" title="The roll loaded in the printer">Roll: {formats.media.sku} · {formats.media.widthMm} × {formats.media.heightMm} mm</span>
+      <button class="ghost" onclick={readRoll} disabled={reading} title="Ask label-service to read the roll in the printer and select it. Do it after a roll change, while nothing prints."><Icon name="scan-line" />{reading ? 'Reading…' : 'Read roll'}</button>
+      <button class="ghost" onclick={signOut}><Icon name="log-out" />Sign out</button>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch between dark and light" title="Switch between dark and light">
+        <svg class="lucide t-dark" aria-hidden="true"><use href="#lucide-sun"></use></svg>
+        <svg class="lucide t-light" aria-hidden="true"><use href="#lucide-moon"></use></svg>
+      </button>
     </header>
     {#if view === 'library'}
       <Library {formats} onopen={open} />
@@ -131,8 +136,10 @@
   .login input, .login button { width: 100%; }
   .small { font-size: 12px; }
   .shell { display: grid; grid-template-rows: auto 1fr; height: 100%; }
-  header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
-  nav { display: flex; gap: 6px; margin-left: 12px; }
-  .version { font-size: 12px; color: var(--muted); }
-  .roll { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; }
+  .app-bar { padding: 8px 14px; gap: 10px; }
+  .app-bar h1 { font-size: 17px; }
+  .brand { width: 22px; height: 22px; color: var(--accent-text); }
+  .tabs { margin-left: 12px; }
+  .tabs button { min-height: 0; font-weight: inherit; gap: 6px; }
+  .tabs button:disabled { opacity: .5; }
 </style>

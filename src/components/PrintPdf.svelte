@@ -129,7 +129,7 @@
             <input type="range" min="1" max="254" bind:value={threshold} onchange={() => { result = null; }}>
           </label>
         {/if}
-        <button class="primary" onclick={preview} disabled={Boolean(busy)}>{busy || 'Preview'}</button>
+        <button onclick={preview} disabled={Boolean(busy)}>{busy || 'Preview'}</button>
       </div>
     {/if}
   </section>
@@ -138,7 +138,7 @@
     <section class="view">
       <div class="row">
         <h3 class="grow">The page: drag to mark the part to print</h3>
-        <button onclick={() => { area = { ...wholePage }; result = null; }} disabled={!marked}>Whole page</button>
+        <button class="ghost" onclick={() => { area = { ...wholePage }; result = null; }} disabled={!marked}>Whole page</button>
       </div>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="page" bind:this={frame} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
@@ -154,12 +154,12 @@
         <img class="label" class:blocked={!result.printable} src="data:image/png;base64,{result.png}" alt="Label preview">
         {#if result.warnings.length}<ul class="error">{#each result.warnings as w (w.object + w.message)}<li>{w.message}</li>{/each}</ul>{/if}
         {#if !printing}
-          <button class="primary" disabled={!result.printable} onclick={() => { printing = { step: 'confirm' }; }}>Print one label…</button>
+          <button disabled={!result.printable} onclick={() => { printing = { step: 'confirm' }; }}>Print one label…</button>
         {:else if printing.step === 'confirm'}
           <div class="card confirm">
             <p><strong>Print this label on paper?</strong></p>
             <p class="small">{file.name}, page {page}, printer {formats.printer.name}, roll {media.name}.</p>
-            <div class="row"><button class="primary" onclick={print}>Print</button><button onclick={() => { printing = null; }}>Cancel</button></div>
+            <div class="row"><button onclick={print}>Print</button><button class="ghost" onclick={() => { printing = null; }}>Cancel</button></div>
           </div>
         {:else if printing.step === 'sending'}
           <p class="muted">Sending…</p>
@@ -167,8 +167,8 @@
           <div class="card confirm">
             <p class={printing.step === 'error' ? 'error' : printing.view.kind}>{printing.step === 'error' ? printing.message : printing.view.text}</p>
             <div class="row">
-              <button onclick={() => { printing = null; }}>Close</button>
-              <button onclick={finish}>Done: remove the pictures</button>
+              <button class="ghost" onclick={() => { printing = null; }}>Close</button>
+              <button class="ghost" onclick={finish}>Done: remove the pictures</button>
             </div>
           </div>
         {/if}
@@ -188,9 +188,8 @@
   .small { font-size: 12px; }
   .page { position: relative; cursor: crosshair; user-select: none; touch-action: none; background: #fff; border-radius: 4px; overflow: hidden; }
   .page img { display: block; width: 100%; height: auto; pointer-events: none; }
-  .area { position: absolute; border: 2px solid var(--accent); background: rgba(149, 194, 0, 0.18); pointer-events: none; }
+  .area { position: absolute; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); pointer-events: none; }
   .label { justify-self: center; max-width: 100%; max-height: 60vh; background: #fff; border-radius: 4px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); }
   .label.blocked { outline: 2px solid var(--danger); }
-  .ok { color: var(--accent); }
   .warn { color: var(--warn); }
 </style>

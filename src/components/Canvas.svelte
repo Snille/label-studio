@@ -291,7 +291,7 @@
   .stage.creating { cursor: crosshair; }
   .label { fill: #fff; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45)); }
   .grid line { stroke: var(--grid); stroke-width: 0.25; }
-  .unprinted { fill: rgba(224, 64, 64, 0.16); pointer-events: none; }
+  .unprinted { fill: color-mix(in srgb, var(--danger) 16%, transparent); pointer-events: none; }
   .text { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; pointer-events: none; }
   .hit { fill: transparent; stroke: transparent; cursor: move; }
   /* The editor shows the picture in grey; the label-service preview shows the black and white dots. */
@@ -304,5 +304,5 @@
   .handle { fill: #fff; stroke: var(--accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
   .handle.turn { cursor: grab; fill: var(--accent); }
   .stem { stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .guide { stroke: #e040fb; stroke-width: 0.8; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .guide { stroke: var(--info); stroke-width: 0.8; vector-effect: non-scaling-stroke; pointer-events: none; }
 </style>

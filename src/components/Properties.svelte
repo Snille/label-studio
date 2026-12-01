@@ -118,7 +118,7 @@
 {:else}
   <div class="form">
     <label class="wide">Name (shown in warnings; optional)
-      <input value={item.id || ''} placeholder="{item.type}" onchange={e => { const v = e.currentTarget.value.trim(); set('id', v || undefined); }}>
+      <input type="text" value={item.id || ''} placeholder="{item.type}" onchange={e => { const v = e.currentTarget.value.trim(); set('id', v || undefined); }}>
     </label>
     {#if item.id && !fieldName.test(item.id)}<p class="error wide">Start with a letter; use letters, digits or _.</p>{/if}
 
@@ -127,9 +127,9 @@
     <label>{item.type === 'line' ? 'Δx' : 'Width'} mm<input type="number" step="0.1" bind:value={item.w} onchange={commit}></label>
     <label>{item.type === 'line' ? 'Δy' : 'Height'} mm<input type="number" step="0.1" bind:value={item.h} onchange={commit}></label>
     <label>Rotation °<input type="number" min="-360" max="360" step="1" value={item.rotate ?? 0} onchange={e => set('rotate', normalAngle(e.currentTarget.valueAsNumber))}></label>
-    <div class="turns">
+    <div class="seg turns">
       {#each [0, 90, 180, -90] as a (a)}
-        <button class:active={(item.rotate ?? 0) === a || (a === 180 && item.rotate === -180)} onclick={() => set('rotate', normalAngle(a))} title="Rotate to {a}°">{a}°</button>
+        <button aria-pressed={(item.rotate ?? 0) === a || (a === 180 && item.rotate === -180)} onclick={() => set('rotate', normalAngle(a))} title="Rotate to {a}°">{a}°</button>
       {/each}
     </div>
     {#if item.type === 'barcode' && item.rotate && item.rotate % 90}<p class="warn wide small">A code at a slant prints with jagged bars and may not scan. Keep codes at 0°, 90°, 180° or -90°.</p>{/if}
@@ -154,11 +154,11 @@
       </div>
     {:else if item.type === 'date'}
       <label class="wide">Format — yyyy, yy, MM, dd, HH, mm
-        <input list="date-formats" value={item.format || 'yyyy-MM-dd'} onchange={e => set('format', e.currentTarget.value.trim() || undefined)}>
+        <input type="text" list="date-formats" value={item.format || 'yyyy-MM-dd'} onchange={e => set('format', e.currentTarget.value.trim() || undefined)}>
         <datalist id="date-formats">{#each dateFormats as f (f)}<option value={f}></option>{/each}</datalist>
       </label>
-      <label>Text before<input value={item.prefix || ''} onchange={e => set('prefix', e.currentTarget.value || undefined)}></label>
-      <label>Text after<input value={item.suffix || ''} onchange={e => set('suffix', e.currentTarget.value || undefined)}></label>
+      <label>Text before<input type="text" value={item.prefix || ''} onchange={e => set('prefix', e.currentTarget.value || undefined)}></label>
+      <label>Text after<input type="text" value={item.suffix || ''} onchange={e => set('suffix', e.currentTarget.value || undefined)}></label>
       <p class="wide muted small">Now: {item.prefix || ''}{formatDate(new Date(), item.format)}{item.suffix || ''}. The label gets the time of its preview.</p>
       {@render fontAndSize(8)}
       {@render shrink()}
@@ -176,7 +176,7 @@
         </select>
       </label>
       <label class="wide">Data — use {'{{field}}'} for values from other systems
-        <input bind:this={dataInput} bind:value={item.data} onchange={commit}>
+        <input type="text" bind:this={dataInput} bind:value={item.data} onchange={commit}>
       </label>
       {#if symbologyHelp[item.symbology]}<p class="wide muted small">{symbologyHelp[item.symbology]}</p>{/if}
       {@render fieldPicker('data', dataInput)}
@@ -247,7 +247,7 @@
         <input type="number" min="0" max="20" step="0.05" value={item.stroke ?? 0.3} onchange={e => set('stroke', num(e.currentTarget.valueAsNumber, 0.3))}>
       </label>
       <label>Dashes mm
-        <input value={dashText} placeholder="solid, or 1 0.5" onchange={e => setDash(e.currentTarget.value)}>
+        <input type="text" value={dashText} placeholder="solid, or 1 0.5" onchange={e => setDash(e.currentTarget.value)}>
       </label>
       {#if item.type !== 'line'}
         <label>Fill
@@ -270,10 +270,10 @@
   .form label { display: grid; gap: 3px; }
   .wide { grid-column: 1 / -1; }
   .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-  .checks label { display: flex; align-items: center; gap: 5px; color: var(--text); font-size: 13px; }
+  .checks label { display: flex; align-items: center; gap: 5px; color: var(--ink); font-size: 13px; }
   .help { padding-left: 18px; font-size: 12px; }
   .small { font-size: 12px; }
-  .turns { display: flex; gap: 4px; align-items: end; }
-  .turns button { flex: 1; padding: 5px 0; }
+  .turns { align-self: end; display: flex; }
+  .turns button { flex: 1; min-height: 24px; padding: 2px 0; }
   p { margin: 0; }
 </style>

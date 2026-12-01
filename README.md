@@ -130,4 +130,6 @@ The Docker build runs the unit tests again. Label Studio stores no data of its o
 
 ## Licences
 
-Label Studio is under the [MIT License](LICENSE). The fonts in `public/fonts` are the ones label-service renders with: Liberation (SIL Open Font License 1.1) and DejaVu (free licence); their licence files are next to them.
+Label Studio is under the [MIT License](LICENSE). The fonts in `public/fonts` are the ones label-service renders with: Liberation (SIL Open Font License 1.1) and DejaVu (free licence); their licence files are next to them. `public/kit/` is Snille's WebUI Kit, with Lucide icons (ISC) and the Inter and JetBrains Mono fonts (SIL Open Font License 1.1) and their licence files.
+
+The look comes from that kit: dark by default with a button for light, the shared colours, buttons and icons. To update it, run the kit's `python tools/copy_kit.py <this repository>/public` and build again. `src/app.css` holds only the label fonts and the layout; use the kit's tokens, such as `var(--panel)`, never a colour of its own.

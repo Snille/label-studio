@@ -6,6 +6,7 @@
   import Fields from './Fields.svelte';
   import TemplatePanel from './TemplatePanel.svelte';
   import Preview from './Preview.svelte';
+  import Icon from './Icon.svelte';
 
   let { editor, formats, printer, onrefresh } = $props();
   let tab = $state('object');
@@ -14,7 +15,8 @@
   let saving = $state(false);
   let areaW = $state(800), areaH = $state(600);
 
-  const tools = [['select', 'Select', '↖'], ['text', 'Text', 'T'], ['line', 'Line', '╱'], ['rect', 'Rectangle', '▭'], ['ellipse', 'Ellipse', '◯'], ['barcode', 'Barcode', '|||'], ['qr', 'QR or Data Matrix code', '▦'], ['date', 'Date and time', '◷'], ['image', 'Picture', '▨']];
+  // [tool, name, Lucide icon from the kit]
+  const tools = [['select', 'Select', 'mouse-pointer-2'], ['text', 'Text', 'type'], ['line', 'Line', 'slash'], ['rect', 'Rectangle', 'square'], ['ellipse', 'Ellipse', 'circle'], ['barcode', 'Barcode', 'barcode'], ['qr', 'QR or Data Matrix code', 'qr-code'], ['date', 'Date and time', 'calendar-clock'], ['image', 'Picture', 'image']];
   const saveProblems = $derived(problems(editor.doc));
   const one = $derived(editor.selected.length > 0);
 
@@ -86,13 +88,13 @@
 
 <div class="editor">
   <div class="toolbar row">
-    <button onclick={() => editor.undo()} disabled={!editor.canUndo} title="Undo (Ctrl+Z)">↶</button>
-    <button onclick={() => editor.redo()} disabled={!editor.canRedo} title="Redo (Ctrl+Y)">↷</button>
+    <button class="icon-btn" onclick={() => editor.undo()} disabled={!editor.canUndo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon name="undo-2" /></button>
+    <button class="icon-btn" onclick={() => editor.redo()} disabled={!editor.canRedo} title="Redo (Ctrl+Y)" aria-label="Redo"><Icon name="redo-2" /></button>
     <span class="sep"></span>
-    <button onclick={() => editor.copy()} disabled={!one} title="Copy (Ctrl+C)">Copy</button>
-    <button onclick={() => editor.paste()} title="Paste (Ctrl+V)">Paste</button>
-    <button onclick={() => editor.duplicate()} disabled={!one} title="Duplicate (Ctrl+D)">Duplicate</button>
-    <button class="danger" onclick={() => editor.remove()} disabled={!one} title="Delete">Delete</button>
+    <button class="ghost" onclick={() => editor.copy()} disabled={!one} title="Copy (Ctrl+C)"><Icon name="copy" />Copy</button>
+    <button class="ghost" onclick={() => editor.paste()} title="Paste (Ctrl+V)"><Icon name="clipboard-paste" />Paste</button>
+    <button class="ghost" onclick={() => editor.duplicate()} disabled={!one} title="Duplicate (Ctrl+D)">Duplicate</button>
+    <button class="danger" onclick={() => editor.remove()} disabled={!one} title="Delete"><Icon name="trash-2" />Delete</button>
     <span class="sep"></span>
     <select aria-label="Layer order" disabled={!one} value="" onchange={e => { editor.order(e.currentTarget.value); e.currentTarget.value = ''; }}>
       <option value="" disabled>Order…</option>
@@ -105,26 +107,26 @@
       <option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option>
     </select>
     <span class="sep"></span>
-    <label class="inline"><input type="checkbox" bind:checked={editor.snap}> Snap</label>
-    <label class="inline"><input type="checkbox" bind:checked={editor.showGrid}> Grid</label>
+    <label class="check"><input type="checkbox" bind:checked={editor.snap}> Snap</label>
+    <label class="check"><input type="checkbox" bind:checked={editor.showGrid}> Grid</label>
     <select aria-label="Grid size" bind:value={editor.grid}>
       {#each [0.5, 1, 2, 5] as g (g)}<option value={g}>{g} mm</option>{/each}
     </select>
-    <label class="inline"><input type="checkbox" bind:checked={editor.showFieldNames}> Show {'{{fields}}'}</label>
+    <label class="check"><input type="checkbox" bind:checked={editor.showFieldNames}> Show {'{{fields}}'}</label>
     <span class="sep"></span>
-    <button onclick={() => zoomBy(1 / 1.25)} title="Zoom out">−</button>
+    <button class="icon-btn" onclick={() => zoomBy(1 / 1.25)} title="Zoom out" aria-label="Zoom out"><Icon name="zoom-out" /></button>
     <span class="zoom">{Math.round(editor.zoom / 3.78 * 100)}%</span>
-    <button onclick={() => zoomBy(1.25)} title="Zoom in">+</button>
-    <button onclick={fit}>Fit</button>
+    <button class="icon-btn" onclick={() => zoomBy(1.25)} title="Zoom in" aria-label="Zoom in"><Icon name="zoom-in" /></button>
+    <button class="ghost" onclick={fit}>Fit</button>
     <span class="grow"></span>
     {#if message}<span class="message {message.kind === 'ok' ? 'ok' : 'error'}" title={message.text}>{message.text}</span>{/if}
-    <button onclick={save} disabled={saving || !editor.dirty} title="Save a new draft version (Ctrl+S)">Save draft</button>
-    <button class="primary" onclick={publish} disabled={saving || (!editor.dirty && editor.source?.status === 'published')}>Publish</button>
+    <button class="ghost" onclick={save} disabled={saving || !editor.dirty} title="Save a new draft version (Ctrl+S)"><Icon name="save" />Save draft</button>
+    <button onclick={publish} disabled={saving || (!editor.dirty && editor.source?.status === 'published')}><Icon name="upload" />Publish</button>
   </div>
 
   <div class="tools">
     {#each tools as [id, name, icon] (id)}
-      <button class:active={editor.tool === id} title="{name} ({id === 'select' ? 'V' : id[0].toUpperCase()})" aria-label={name} onclick={() => { editor.tool = id; }}>{icon}</button>
+      <button class="icon-btn" class:active={editor.tool === id} title="{name} ({id === 'select' ? 'V' : id[0].toUpperCase()})" aria-label={name} onclick={() => { editor.tool = id; }}><Icon name={icon} /></button>
     {/each}
   </div>
 
@@ -134,17 +136,17 @@
 
   <aside>
     <Preview {editor} {formats} {printer} onselect={selectObject} />
-    <div class="tabs row">
-      <button class:active={tab === 'object'} onclick={() => { tab = 'object'; }}>Object</button>
-      <button class:active={tab === 'fields'} onclick={() => { tab = 'fields'; }}>Fields and test data</button>
-      <button class:active={tab === 'template'} onclick={() => { tab = 'template'; }}>Template</button>
+    <div class="tabs side">
+      <button class:on={tab === 'object'} onclick={() => { tab = 'object'; }}>Object</button>
+      <button class:on={tab === 'fields'} onclick={() => { tab = 'fields'; }}>Fields and test data</button>
+      <button class:on={tab === 'template'} onclick={() => { tab = 'template'; }}>Template</button>
     </div>
     <div class="panel">
       {#if tab === 'object'}<Properties {editor} {focusText} />
       {:else if tab === 'fields'}<Fields {editor} />
       {:else}<TemplatePanel {editor} {formats} />{/if}
     </div>
-    <button class="refresh" onclick={onrefresh} title="Read the printer's loaded roll setting again">Reload printer settings</button>
+    <button class="ghost refresh" onclick={onrefresh} title="Read the printer's loaded roll setting again"><Icon name="refresh-cw" />Reload printer settings</button>
   </aside>
 </div>
 
@@ -155,15 +157,16 @@
   .toolbar > * { flex-shrink: 0; }
   .toolbar .message { flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sep { width: 1px; height: 22px; background: var(--line); }
-  .inline { display: flex; gap: 4px; align-items: center; color: var(--text); font-size: 13px; }
+  .check { font-size: 13px; }
   .zoom { min-width: 44px; text-align: center; font-size: 12px; color: var(--muted); }
   .tools { display: flex; flex-direction: column; gap: 6px; padding: 8px 5px; border-right: 1px solid var(--line); background: var(--panel); }
-  .tools button { width: 36px; height: 36px; padding: 0; font-size: 16px; }
+  .tools .icon-btn { width: 36px; height: 36px; }
+  .icon-btn :global(.lucide) { width: 16px; height: 16px; }
+  .icon-btn.active { border-color: var(--accent); color: var(--accent-text); background: var(--panel-2); }
   .area { min-width: 0; min-height: 0; overflow: hidden; }
   aside { border-left: 1px solid var(--line); background: var(--panel); padding: 12px; overflow: auto; display: grid; gap: 12px; align-content: start; min-height: 0; }
-  .tabs { gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
-  .tabs button { font-size: 12px; padding: 4px 8px; }
-  .ok { color: var(--accent); }
+  .side { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .side button { min-height: 0; font-weight: inherit; font-size: 12px; padding: 4px 10px; }
   .refresh { justify-self: start; font-size: 12px; }
   @media (max-width: 1000px) { .editor { grid-template-columns: 46px minmax(0, 1fr); } aside { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--line); } }
 </style>

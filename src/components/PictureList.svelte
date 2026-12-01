@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { onMount } from 'svelte';
   import { pictures } from '../lib/pictures.svelte.js';
 
@@ -23,7 +24,7 @@
 <section class="pictures">
   <div class="row">
     <h2 class="grow">Pictures</h2>
-    <label class="button">{uploading ? 'Uploading…' : 'Upload picture'}
+    <label class="btn ghost upload"><Icon name="upload" />{uploading ? 'Uploading…' : 'Upload picture'}
       <input type="file" accept=".png,.jpg,.jpeg,.svg,.pdf,image/png,image/jpeg,image/svg+xml,application/pdf" disabled={uploading} onchange={upload}>
     </label>
   </div>
@@ -37,7 +38,7 @@
           <strong>{p.name}</strong>
           <span class="muted small">{p.type.toUpperCase()} · {p.width} × {p.height} px · {Math.ceil(p.bytes / 1024)} KB · {p.createdBy}</span>
         </div>
-        <button class="danger" onclick={() => remove(p)} title="Only a picture that no saved template uses can be deleted">Delete</button>
+        <button class="danger small" onclick={() => remove(p)} title="Only a picture that no saved template uses can be deleted">Delete</button>
       </li>
     {/each}
   </ul>
@@ -50,7 +51,5 @@
   li div { display: grid; }
   img, .missing { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 4px; filter: grayscale(1); display: grid; place-items: center; color: #999; }
   .small { font-size: 12px; }
-  .button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; color: var(--text); font-size: 14px; }
-  .button:hover { border-color: var(--accent); }
-  .button input { display: none; }
+  .upload input { display: none; }
 </style>

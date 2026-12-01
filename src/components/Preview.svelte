@@ -95,19 +95,19 @@
     <div class="confirm">
       <p><strong>Print one label on paper?</strong></p>
       <p class="small">Template "{editor.doc.name}" {editor.dirty || !editor.source ? '(unsaved design)' : `v${editor.source.version} (${editor.source.status})`}, printer {formats.printer.name}, roll {loadedName}, with the test values.</p>
-      <div class="row"><button class="primary" onclick={print}>Print</button><button onclick={() => { printing = null; }}>Cancel</button></div>
+      <div class="row"><button onclick={print}>Print</button><button class="ghost" onclick={() => { printing = null; }}>Cancel</button></div>
     </div>
   {:else if printing?.step === 'sending'}
     <p class="muted">Sending…</p>
   {:else if printing?.step === 'done'}
     <div class="confirm">
       <p class={view.kind}>{view.text}</p>
-      <button onclick={() => { printing = null; }}>Close</button>
+      <button class="ghost" onclick={() => { printing = null; }}>Close</button>
     </div>
   {:else if printing?.step === 'error'}
     <div class="confirm">
       <p class="error">{printing.message}</p>
-      <button onclick={() => { printing = null; }}>Close</button>
+      <button class="ghost" onclick={() => { printing = null; }}>Close</button>
     </div>
   {/if}
 </div>
@@ -118,8 +118,7 @@
   .png { justify-self: center; width: auto; height: auto; max-width: 100%; max-height: 46vh; background: #fff; border-radius: 4px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); image-rendering: auto; }
   .png.blocked { outline: 2px solid var(--danger); }
   .warnings { margin: 0; padding-left: 18px; color: var(--danger); }
-  .link { background: none; border: none; padding: 0; color: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted; }
-  .ok { color: var(--accent); }
+  .link { background: none; border: none; padding: 0; min-height: 0; font-weight: inherit; font-size: inherit; line-height: inherit; justify-content: flex-start; color: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted; }
   .small { font-size: 12px; }
   .print { justify-self: start; }
   .confirm { border: 1px solid var(--accent); border-radius: 8px; padding: 10px; display: grid; gap: 6px; background: var(--panel-2); }

@@ -1,18 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-skin="snille">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <meta name="theme-color" content="#0b0f0a">
+    <meta name="theme-color" content="#0b0e0b">
     <title>Label Studio</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
+    <!-- Snille's WebUI Kit (public/kit, copied in by the kit's tools/copy_kit.py), before the app's own styles. -->
+    <script src="/kit/snille-theme.js"></script>
+    <link rel="stylesheet" href="/kit/snille.css">
   </head>
   <body>
+    <script src="/kit/icons.js"></script>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

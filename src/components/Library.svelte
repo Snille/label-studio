@@ -3,9 +3,12 @@
   import { api } from '../lib/api.js';
   import PictureList from './PictureList.svelte';
   import FontList from './FontList.svelte';
+  import Icon from './Icon.svelte';
   import { toEditor, blankTemplate, editMedia, naturalOrientation, templateId, builtInIds } from '../lib/model.js';
 
   let { formats, onopen } = $props();
+  // A version's status as one of the kit's tags.
+  const tag = status => ({ published: 'tag accent', draft: 'tag warn' })[status] || 'tag';
   let templates = $state([]);
   let chosen = $state(null);
   let versions = $state([]);
@@ -86,16 +89,16 @@
   <section class="list">
     <div class="row">
       <h2 class="grow">Templates</h2>
-      <label class="inline"><input type="checkbox" bind:checked={showArchived}> Show archived{hiddenCount ? ` (${hiddenCount})` : ''}</label>
-      <button onclick={load} disabled={loading}>Refresh</button>
-      <button class="primary" onclick={startNew}>New template</button>
+      <label class="check"><input type="checkbox" bind:checked={showArchived}> Show archived{hiddenCount ? ` (${hiddenCount})` : ''}</label>
+      <button class="ghost" onclick={load} disabled={loading}><Icon name="refresh-cw" />Refresh</button>
+      <button onclick={startNew}><Icon name="plus" />New template</button>
     </div>
     {#if error}<p class="error">{error}</p>{/if}
     {#if creating}
       <form class="card new" onsubmit={create}>
         <h2>New template</h2>
-        <label>Name <input bind:value={creating.name} required maxlength="120" oninput={() => { if (!creating.idEdited) creating.id = slug(creating.name); }}></label>
-        <label>Id (used by other systems) <input bind:value={creating.id} required oninput={() => { creating.idEdited = true; }}></label>
+        <label>Name <input type="text" bind:value={creating.name} required maxlength="120" oninput={() => { if (!creating.idEdited) creating.id = slug(creating.name); }}></label>
+        <label>Id (used by other systems) <input type="text" bind:value={creating.id} required oninput={() => { creating.idEdited = true; }}></label>
         {#if creating.id && !idValid}<p class="error">2-64 lower-case letters, digits or hyphens; not box, location or lines (edit those in the list).</p>{/if}
         {#if idTaken}<p class="warn">This id exists. Saving adds a new version to that template.</p>{/if}
         <label>Label format
@@ -110,7 +113,7 @@
             <option value="landscape">Landscape (along the label)</option>
           </select>
         </label>
-        <div class="row"><button class="primary" disabled={!idValid || !creating.name.trim()}>Create</button><button type="button" onclick={() => { creating = null; }}>Cancel</button></div>
+        <div class="row"><button disabled={!idValid || !creating.name.trim()}>Create</button><button class="ghost" type="button" onclick={() => { creating = null; }}>Cancel</button></div>
       </form>
     {/if}
     {#if loading}<p class="muted">Loading…</p>{/if}
@@ -123,11 +126,11 @@
             <td class="mono">{t.id}</td>
             <td>{t.builtIn ? 'any roll' : (t.media || []).map(mediaName).join(', ')}</td>
             <td>
-              {#if t.builtIn && !t.version}<span class="status">built-in</span>
+              {#if t.builtIn && !t.version}<span class="tag">built-in</span>
               {:else}
-                {#if t.builtIn}<span class="status">{t.replaced ? 'built-in, edited' : 'built-in'}</span>{/if}
-                <span class="status {t.status}">v{t.version} {t.status}</span>
-                {#if t.latest && t.latest.version !== t.version}<span class="status {t.latest.status}">v{t.latest.version} {t.latest.status}</span>{/if}
+                {#if t.builtIn}<span class="tag">{t.replaced ? 'built-in, edited' : 'built-in'}</span>{/if}
+                <span class={tag(t.status)}>v{t.version} {t.status}</span>
+                {#if t.latest && t.latest.version !== t.version}<span class={tag(t.latest.status)}>v{t.latest.version} {t.latest.status}</span>{/if}
               {/if}
             </td>
           </tr>
@@ -146,8 +149,8 @@
       {#if chosen.builtIn}
         <p class="muted">A built-in label. Other systems print it by its id on every roll. {chosen.replaced ? 'A version edited here prints instead of the original.' : 'The original prints until you publish an edited version.'}</p>
         <div class="row">
-          <button class="primary" onclick={() => open(chosen.id)}>{chosen.replaced ? 'Edit the published version' : 'Edit'}</button>
-          <button onclick={() => copy(chosen.id)}>Duplicate as a new template</button>
+          <button onclick={() => open(chosen.id)}>{chosen.replaced ? 'Edit the published version' : 'Edit'}</button>
+          <button class="ghost" onclick={() => copy(chosen.id)}>Duplicate as a new template</button>
         </div>
       {/if}
       {#if chosen.builtIn && !chosen.version}
@@ -158,14 +161,14 @@
           {#each versions as v (v.version)}
             <li>
               <div class="row">
-                <strong>v{v.version}</strong><span class="status {v.status}">{v.status}</span>
+                <strong>v{v.version}</strong><span class={tag(v.status)}>{v.status}</span>
                 <span class="muted small">{new Date(v.createdAt).toLocaleString()} · {v.createdBy}</span>
               </div>
               <div class="row">
-                <button onclick={() => open(chosen.id, v.version)}>Open</button>
-                <button onclick={() => copy(chosen.id, v.version)}>Duplicate</button>
-                {#if v.status !== 'published'}<button onclick={() => setStatus(v.version, 'publish')}>Publish</button>{/if}
-                {#if v.status !== 'archived'}<button class="danger" onclick={() => setStatus(v.version, 'archive')}>Archive</button>{/if}
+                <button class="ghost small" onclick={() => open(chosen.id, v.version)}>Open</button>
+                <button class="ghost small" onclick={() => copy(chosen.id, v.version)}>Duplicate</button>
+                {#if v.status !== 'published'}<button class="ghost small" onclick={() => setStatus(v.version, 'publish')}>Publish</button>{/if}
+                {#if v.status !== 'archived'}<button class="danger small" onclick={() => setStatus(v.version, 'archive')}>Archive</button>{/if}
               </div>
             </li>
           {/each}
@@ -195,7 +198,7 @@
   tbody tr:hover { background: var(--panel-2); }
   tr.chosen { background: var(--panel-2); box-shadow: inset 3px 0 var(--accent); }
   tr.archived td { color: var(--muted); }
-  .inline { display: flex; gap: 5px; align-items: center; color: var(--text); font-size: 13px; }
+  .check { font-size: 13px; }
   .delete { justify-self: start; }
   .mono { font-family: 'Liberation Mono', monospace; font-size: 12px; }
   aside { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }

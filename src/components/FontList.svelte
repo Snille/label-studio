@@ -1,4 +1,5 @@
 <script>
+  import Icon from './Icon.svelte';
   import { onMount } from 'svelte';
   import { fonts } from '../lib/fonts.svelte.js';
 
@@ -31,7 +32,7 @@
 <section class="fonts">
   <div class="row">
     <h2 class="grow">Fonts</h2>
-    <label class="button">{uploading ? 'Uploading…' : 'Upload font'}
+    <label class="btn ghost upload"><Icon name="upload" />{uploading ? 'Uploading…' : 'Upload font'}
       <input type="file" accept=".ttf,.otf,.woff,.zip,font/ttf,font/otf,font/woff,application/zip" disabled={uploading} onchange={upload}>
     </label>
   </div>
@@ -47,7 +48,7 @@
           <strong>{f.family} · {styleName[f.style]}</strong>
           <span class="muted small">{f.name} · {f.format.toUpperCase()} · {Math.ceil(f.bytes / 1024)} KB · {f.createdBy}{f.restricted ? ' · its maker allows no embedding' : ''}</span>
         </div>
-        <button class="danger" onclick={() => remove(f)} title="Only a font that no saved template uses can be deleted">Delete</button>
+        <button class="danger small" onclick={() => remove(f)} title="Only a font that no saved template uses can be deleted">Delete</button>
       </li>
     {/each}
   </ul>
@@ -60,7 +61,5 @@
   li div { display: grid; }
   .sample { width: 48px; height: 48px; background: #fff; color: #000; border-radius: 4px; display: grid; place-items: center; font-size: 22px; }
   .small { font-size: 12px; }
-  .button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; color: var(--text); font-size: 14px; }
-  .button:hover { border-color: var(--accent); }
-  .button input { display: none; }
+  .upload input { display: none; }
 </style>

@@ -170,12 +170,12 @@
       <label>Or paste cells from a spreadsheet, with the column names in the first row
         <textarea rows="3" bind:value={pasted} placeholder="name&#9;note"></textarea>
       </label>
-      <button onclick={usePasted} disabled={!pasted.trim() || run?.step === 'printing'}>Use pasted cells</button>
+      <button class="ghost" onclick={usePasted} disabled={!pasted.trim() || run?.step === 'printing'}>Use pasted cells</button>
       <div class="row numbers">
         <span>Or only numbers:</span>
         <input type="number" min="1" max="2000" step="1" bind:value={count} aria-label="Number of labels">
         <span>labels</span>
-        <button onclick={useNumbers} disabled={run?.step === 'printing'}>Use numbers</button>
+        <button class="ghost" onclick={useNumbers} disabled={run?.step === 'printing'}>Use numbers</button>
       </div>
       {#if sheet}<p class="small muted">{sheet.source}: {sheet.rows.length} rows{sheet.columns.length ? `, columns ${sheet.columns.join(', ')}` : ''}.</p>{/if}
     </div>
@@ -188,8 +188,8 @@
           <label>Start<input type="number" step="1" bind:value={counter.start} onchange={build} disabled={run?.step === 'printing'}></label>
           <label>Step<input type="number" step="1" bind:value={counter.step} onchange={build} disabled={run?.step === 'printing'}></label>
           <label>Digits<input type="number" min="0" max="12" step="1" bind:value={counter.digits} onchange={build} disabled={run?.step === 'printing'}></label>
-          <label>Before<input bind:value={counter.prefix} maxlength="40" onchange={build} disabled={run?.step === 'printing'}></label>
-          <label>After<input bind:value={counter.suffix} maxlength="40" onchange={build} disabled={run?.step === 'printing'}></label>
+          <label>Before<input type="text" bind:value={counter.prefix} maxlength="40" onchange={build} disabled={run?.step === 'printing'}></label>
+          <label>After<input type="text" bind:value={counter.suffix} maxlength="40" onchange={build} disabled={run?.step === 'printing'}></label>
         </div>
         <p class="small">{counterText(0, counter)}, {counterText(1, counter)}, {counterText(2, counter)} … {counterText(Math.max(sheet.rows.length - 1, 0), counter)}{counted ? '' : ' (not used yet)'}</p>
       </div>
@@ -212,9 +212,9 @@
     <section class="rows">
       <div class="row">
         <h3 class="grow">{selected.length} of {rows.length} rows chosen</h3>
-        <button onclick={() => { for (const r of rows) r.selected = true; }} disabled={run?.step === 'printing'}>All</button>
-        <button onclick={() => { for (const r of rows) r.selected = false; }} disabled={run?.step === 'printing'}>None</button>
-        <button onclick={checkAll} disabled={checking || run?.step === 'printing'}>{checking ? 'Checking…' : 'Check rows'}</button>
+        <button class="ghost" onclick={() => { for (const r of rows) r.selected = true; }} disabled={run?.step === 'printing'}>All</button>
+        <button class="ghost" onclick={() => { for (const r of rows) r.selected = false; }} disabled={run?.step === 'printing'}>None</button>
+        <button class="ghost" onclick={checkAll} disabled={checking || run?.step === 'printing'}>{checking ? 'Checking…' : 'Check rows'}</button>
       </div>
       <table>
         <thead><tr><th></th><th>Row</th><th>Values</th><th>State</th><th></th></tr></thead>
@@ -226,7 +226,7 @@
               <td class="mono">{row.line}</td>
               <td>{summary(row.values)}</td>
               <td class={state.kind}>{state.text}</td>
-              <td><button onclick={() => toggle(row)}>{row.open ? 'Hide' : 'Show'}</button></td>
+              <td><button class="ghost" onclick={() => toggle(row)}>{row.open ? 'Hide' : 'Show'}</button></td>
             </tr>
             {#if row.open}
               <tr><td colspan="5">{#if row.png}<img class="png" src="data:image/png;base64,{row.png}" alt="Label for row {row.line}">{:else}<span class="muted">Loading…</span>{/if}</td></tr>
@@ -243,18 +243,18 @@
         {:else if blocked.length}
           <p class="error">{blocked.length} chosen {blocked.length === 1 ? 'row does' : 'rows do'} not fit or {blocked.length === 1 ? 'has' : 'have'} errors. Fix them in the sheet or leave them out.</p>
         {:else if !run}
-          <button class="primary" onclick={confirm}>Print {selected.length} labels…</button>
+          <button onclick={confirm}>Print {selected.length} labels…</button>
         {/if}
         {#if run?.step === 'confirm'}
           <p><strong>Print {selected.length} labels on paper?</strong></p>
           {#if run.earlier}<p class="warn">This batch was sent before: {run.earlier} Printing again makes the labels once more.</p>{/if}
           <p class="small">Template "{template.name}"{template.version ? ` v${template.version}` : ''}, printer {formats.printer.name}, roll {formats.media.name}. All labels go in one print job and come out in one run.</p>
-          <div class="row"><button class="primary" onclick={print}>{run.earlier ? 'Print again' : 'Print'}</button><button onclick={() => { run = null; }}>Cancel</button></div>
+          <div class="row"><button onclick={print}>{run.earlier ? 'Print again' : 'Print'}</button><button class="ghost" onclick={() => { run = null; }}>Cancel</button></div>
         {:else if run?.step === 'printing'}
           <p>{run.text}</p>
         {:else if run?.step === 'done'}
           <p class={run.kind}>{run.message}</p>
-          <button onclick={() => { run = null; }}>Close</button>
+          <button class="ghost" onclick={() => { run = null; }}>Close</button>
         {/if}
       </div>
     </section>
@@ -276,7 +276,6 @@
   th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-size: 12px; color: var(--muted); font-weight: 500; }
   tr.off td { color: var(--muted); }
-  .ok { color: var(--accent); }
   .warn { color: var(--warn); }
   .error { color: var(--danger); }
   .mono { font-family: 'Liberation Mono', monospace; font-size: 12px; }

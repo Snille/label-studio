@@ -8,9 +8,9 @@
 </script>
 
 <div class="form">
-  <label>Name<input bind:value={editor.doc.name} maxlength="120" onchange={commit}></label>
+  <label>Name<input type="text" bind:value={editor.doc.name} maxlength="120" onchange={commit}></label>
   <label>Id (other systems print with this)
-    <input bind:value={editor.doc.id} onchange={commit}>
+    <input type="text" bind:value={editor.doc.id} onchange={commit}>
   </label>
   {#if !idValid}<p class="error">2-64 lower-case letters, digits or hyphens.</p>{/if}
   {#if builtIn}<p class="warn">This is the built-in label "{editor.doc.id}". Other systems print it on every roll, so it keeps its fields and stays for any roll. A published version replaces the original; archive every version to bring the original back.</p>{/if}
@@ -48,6 +48,6 @@
 <style>
   .form { display: grid; gap: 9px; }
   .form label { display: grid; gap: 3px; }
-  .form label.check { display: flex; gap: 6px; align-items: center; color: var(--text); }
+  .form label.check { display: flex; gap: 6px; align-items: center; color: var(--ink); }
   p { margin: 0; }
 </style>
